@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision 1ccc10ee. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision d50646ef. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Build Assurance Standard
 
@@ -10,6 +10,7 @@ This standard defines which assurance controls must produce machine-verifiable e
 | --- | --- | --- | --- |
 | `RS-BUILD-001` | Canonical verification gate | Every implementation-capable repository | `BLOCKING` |
 | `RS-BUILD-002` | Completion evidence | Every build reaching `PR_READY` / `DONE` | `BLOCKING` |
+| `RS-BUILD-003` | Efficient, impact-aware verification | Every implementation-capable repository | `BLOCKING` |
 | `RS-SEC-001` | Secret detection | Every applicable source change | `BLOCKING` |
 | `RS-SEC-002` | Software Bill of Materials | Every releasable software build | `BLOCKING` |
 | `RS-SEC-003` | Vulnerability detection | Every applicable releasable build | `BLOCKING` |
@@ -55,6 +56,14 @@ status = BLOCKED_TOOLING
 missing_control = vulnerability_scan
 missing_tool = grype
 ```
+
+## RS-BUILD-003 — Efficient, impact-aware verification
+
+CI workflows MUST avoid running suites that cannot be affected by a change, using explicit path or impact rules. Test selection MUST fall back to the full regression suite when impact is uncertain or a change touches a dependency lockfile, shared dependency, or security-sensitive input. Full regression MUST run at integration points (including pushes to the main branch) and releases.
+
+Where supported, workflows MUST reuse compilation, dependency, toolchain, and scanner-install caches, including package registries and build outputs (for example, Cargo's registry and `target/`) and C/C++ build caches. Cache keys MUST include the relevant lockfiles and toolchain or pinned tool versions. Workflows MUST cancel superseded runs for the same ref.
+
+Conditional execution MUST preserve stable required-check reporting: every required context MUST report, through an always-running gate or a stable-name job that reports success only when its work is legitimately skipped. Impact rules MUST NOT suppress applicable security controls. Optimisation MUST NOT weaken tests, bypass enforced controls, or report success when required work was not completed.
 
 ## Profile applicability
 

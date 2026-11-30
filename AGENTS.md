@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision 1ccc10ee. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision d50646ef. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Canonical Agent Operating Contract
 
@@ -54,7 +54,7 @@ Binding obligations, all defined in full by that document:
 - Security review is separate from ordinary functional validation.
 - Safety/policy review is separate from cybersecurity review.
 - Reporter agents document work but do not edit production source or mark tasks complete.
-- Model routing is capability-based; concrete model names are defaults rather than architectural dependencies.
+- Model routing is capability-based; concrete model names are defaults rather than architectural dependencies. Tiers and their identifiers resolve through `routing/model-policy.yml` (`docs/process/model-routing.md`).
 - Cloud review must receive only the minimum necessary context and must not receive secrets, credentials, private keys, `.env` material or unrelated repository content.
 - Centrally managed standards files must not be edited to bypass required gates; use repository override configuration instead.
 - Every agent inherits `docs/process/behavioral-policy.md`; role contracts strengthen it and never weaken it.
@@ -68,6 +68,8 @@ Binding obligations, all defined in full by that document:
 ## Knowledge
 
 Harker Systems uses Obsidian as its authoritative infrastructure and operational knowledge repository. Notion has been permanently retired. Before infrastructure work, consult relevant Obsidian documentation. Following substantive changes, update the affected Obsidian documentation. Use Forgejo for source code, version history and work tracking. Do not request, recommend, initialise or reconnect Notion. Never store credentials or secrets in Obsidian. Details: `docs/process/knowledge.md`.
+
+Use the Factory QMD tools in docs/process/knowledge.md for relevant repository discovery, architectural context and cross-repository research. Use direct repository inspection for authoritative decisions and when QMD is unavailable.
 
 ## Logging
 
@@ -101,16 +103,40 @@ After a bounded task is implemented and its targeted validation passes:
 
 Tasks must fit comfortably within one local-model working session. If a task requires broad multi-module reasoning, split it before dispatch or escalate planning to the coordinator.
 
+## Model allocation
+
+Models are allocated by tier from repo-standards `routing/model-policy.yml`, the single source of truth (`docs/process/model-routing.md`):
+
+Owner revision 2026-11-28: prioritise the lowest-cost capable model.
+
+| Work | Tier | Anthropic | OpenAI | Effort |
+|---|---|---|---|---|
+| Mechanical operations | `mechanical` | Haiku | Luna | low |
+| Routine implementation, testing and documentation | `routine` | Haiku | Luna | low |
+| Coordination, substantive analysis and independent review | `standard` | Sonnet | Sol | medium |
+| Complex implementation, debugging and advanced review | `complex` | Opus | Astra | high |
+| Exceptional architecture, security and reasoning challenges | `exceptional` | Fable | highest suitable approved model (Astra) | high |
+
+- Also `deterministic` (scripts and CLIs, no model) and `local` (bounded, single-turn, assertion-checked subtasks only, for task kinds with a qualification record).
+- Execution method precedes model choice: every coordinator and subagent must apply the direct-first hierarchy in `docs/process/model-routing.md`; do not commission an agent when direct deterministic execution suffices. Otherwise choose the lowest-cost capable tier, explicitly, with minimum sufficient context; assurance gates remain unchanged.
+- Every delegated launch names its tier and that tier's model explicitly; never inherit the coordinator's model. Coordinators default to `standard`; for model-requiring work, delegate suitable tasks to cheaper tiers rather than use the more expensive coordinator session. Complete direct deterministic tasks directly. `complex` only where the orchestration itself is complex (multi-repository release coordination, architecture decisions, security-critical or data-preservation judgement); `exceptional` only with a recorded reason.
+- WorkHub's current CLI creates WorkItems with `execution.preferred_model: inherit` and has no update option for that field; never dispatch a worker until its WorkItem names an explicit tier. This limitation is instruction-only; policy tooling cannot block WorkHub dispatch.
+- Escalate only for task complexity, a demonstrated capability limitation or an existing assurance requirement, and record the reason. Use the lowest suitable reasoning effort; never a global default of high.
+- Advisory budgets per delegated task: mechanical 5,000 to 20,000 tokens; routine 5,000 to 30,000; standard 20,000 to 60,000; complex 40,000 to 100,000; exceptional 60,000 to 150,000; local proportionate.
+- No agent waits for CI or polls: that is deterministic work. No silent fallback; no escalation after an ordinary defect or failed test.
+
 ## Review routing
 
-Default routes:
+Capability routes resolve through `routing/model-policy.yml` (`capability_routes`, which gives each route's tier); the concrete default model for each is in `routing/models.example.yaml`:
 
-- `REVIEW_FAST` → Swift Qwen3.8 OQ6/MTP
-- `REVIEW_CLOUD` → OpenRouter OpenAI gpt-oss 120B (`openai/gpt-oss-120b`)
-- `REVIEW_DISSENT` → Gemma 4 31B (`gemma4-31b-31g`, local)
-- `EVIDENCE_VERIFICATION` → Granite 4.2 8B
-- `SECURITY_REVIEW` → Titus Cybersecurity 35B
-- `SAFETY_POLICY_REVIEW` → Granite Guardian 4.1 8B
+- `REVIEW_FAST` → `local` tier
+- `REVIEW_CLOUD` → `standard` tier (cloud route)
+- `REVIEW_DISSENT` → `local` tier
+- `EVIDENCE_VERIFICATION` → `local` tier
+- `SECURITY_REVIEW` → `local` tier
+- `SAFETY_POLICY_REVIEW` → `local` tier
+
+These are first-pass routes. An independent reviewer's tier follows change risk: `standard` for ordinary changes, `complex` for migration, data preservation and security-critical changes.
 
 Cloud review is conditional. Low-risk changes may remain entirely local. Material, complex, high-risk or explicitly configured PRs may escalate to the cloud reviewer.
 
