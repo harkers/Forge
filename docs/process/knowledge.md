@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision 1ccc10ee. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 43334f3c. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Knowledge Management Standard
 
@@ -47,6 +47,28 @@ Markdown with lightweight YAML properties is the format. One source per fact: li
 5. **Never request, recommend, initialise, reconnect or remind about Notion**, and do not add Notion
    steps, MCP connections, hooks or checklists to any workflow. A historical Notion link in an old
    document is left as an archived reference, not followed up.
+
+## Software Factory search
+
+Zen is the designated host for the shared Code Machine/QMD repository index. KnowledgeHub serves
+vault notes and shared agent memory. Forgejo is authoritative for repository
+visibility, Git revisions and source. Use the shared index where commissioned before expensive
+discovery, architectural analysis or work that may duplicate an existing capability. Treat
+every result as a lead. Verify it against Forgejo or the authorised checkout before acting.
+When a query is unavailable, empty or stale, use ordinary repository inspection and proceed.
+
+Use the managed Factory knowledge MCP tools documented in the [Zen runbook](https://forge.harker.systems/vulcan/repo-standards/src/branch/main/deploy/factory-knowledge/README.md).
+Call repository_search for repository, path and commit leads. Call repository_document for a
+bounded excerpt from an authorised repository if needed. Claude Code, Codex, OpenCode and
+on-device agents use the same access contract. Use the existing trusted host launcher for
+authorisation. Keep the underlying cache outside the agent sandbox. Keep
+credentials, unauthorised repositories and inappropriate sensitive content outside the index.
+Do not send private queries or repository details to a cloud model outside the approved
+repository and model policy.
+
+The shared runtime screens eligible content before writing it. Zen's external LaCie is
+unencrypted. Keep this runtime's generated files on Zen's encrypted system storage. Local
+checkout paths and historical private snapshots do not grant permission to publish content.
 
 ## Linking model
 

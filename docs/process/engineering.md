@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision 1ccc10ee. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 43334f3c. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Engineering and Operability Standard
 
@@ -6,7 +6,8 @@ Owner instruction, 2026-11-06. These rules came out of moving MediaFlow from ath
 where each gap below cost time. This file is the canonical source; `AGENTS.md`, the global Claude
 instructions and the Harker Knowledge vault note **Engineering standards** point here. Logging has
 its own standard: `docs/process/logging.md`. Verifying hosts, paths and deployed services before
-touching them has its own standard: `docs/process/infrastructure-discovery.md`.
+touching them has its own standard: `docs/process/infrastructure-discovery.md`. Secrets and
+credentials have their own standard: `docs/process/secrets.md`.
 
 ## How work is done
 
