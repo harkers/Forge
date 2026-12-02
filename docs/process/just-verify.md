@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc639067. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 5fa27085. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # `just verify` guidance (RS-BUILD-001)
 

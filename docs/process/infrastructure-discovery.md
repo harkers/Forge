@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision 1ccc10ee. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 5fa27085. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Infrastructure Discovery Standard
 
@@ -61,6 +61,43 @@ the deviation in the report.
 A non-material discrepancy does not block work: record it and correct it through the normal
 workflow (a vault note update, an issue or a pull request).
 
+## Software Factory workspaces and execution
+
+Forgejo on Zeus is authoritative for source, issues, pull requests and delivery
+records. The Mac remains available for coordination, interactive development
+and lightweight checks, including existing Orca-managed workspaces. Zen is
+the default execution host for resource-intensive builds, verification and
+local model inference. Use the repository's approved runner or verification
+route. Isolated runners, build output and compilation caches use Zen's
+internal disk. Forgejo CI and approved platform-specific routes keep their
+existing responsibilities.
+
+The Harker Knowledge note **Zen** records the current persistent workspace root
+on the LaCie volume. On Zen, verify that the expected volume is mounted and
+that the configured workspace resolves on that volume before allocating,
+opening or dispatching work. If the volume is unavailable, report the host,
+mount and requested workspace path and stop that operation. Keep unrelated
+tasks running. Creating directories under an unmounted volume path or falling
+back to another checkout can hide the only copy of local work.
+
+Resume from the control plane's assigned host, checkout and branch. Use Orca's
+recorded workspace identity for an Orca-managed task and Git's worktree
+inventory to verify a linked checkout and its shared Git directory. Reuse an
+existing verified worktree, including one with uncommitted changes. If two
+copies could own the same task or branch, reconcile their commits, staged
+changes, stashes and untracked work before resuming. Use normal task allocation
+for a genuinely new worktree. Configure launcher paths per host through the
+existing deployment configuration. Repository templates and instructions
+should link to this standard and keep path examples relative to the assigned
+checkout.
+
+Managed credentials belong in approved credential storage. Keep unmanaged
+secrets, including credential-bearing environment files, off unencrypted
+workspace volumes. Local-only work and required non-secret configuration need
+a recoverable copy on a separate encrypted storage system. A successful Git or checksum comparison proves the
+copy at the time of verification. Verify recovery separately before treating
+the workspace as protected.
+
 ## Infrastructure discovery record
 
 Each discovery is recorded as a JSON document conforming to
@@ -117,10 +154,10 @@ This scan is defence in depth, not leak prevention, and it is not comprehensive:
 | Runtime enforcement | **None.** Nothing stops an agent from acting on a host before discovery. Compliance at the moment of action rests on the agent following this standard. |
 
 Not done in Phase 1: an evidence gate that requires a record for host-touching tasks, machine
-validation of completion packets, runtime prevention, and WorkHub integration (task start time,
+validation of completion packets, runtime prevention, and task-record integration (task start time,
 applicability and task identity supplied by the control plane rather than by the agent).
 
-Known governance limitation, for the WorkHub assurance programme: the repository merge pre-flight
+Known governance limitation: the repository merge pre-flight
 (`tools/merge_preflight.py`) accepts overlapping work once the pull request description contains
 the text `Overlap-reviewed: #N`. It trusts the presence of that string; it does not verify who wrote
 it or that a review took place.
