@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc639067. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Completion Packet Standard
 
@@ -38,7 +38,7 @@ commands_run:
     evidence_ref: null
 
 tdd:
-  mode: REQUIRED # REQUIRED | CHARACTERISATION | CONTRACT | NOT_APPLICABLE | BLOCKED
+  mode: REQUIRED # REQUIRED | CHARACTERISATION | CONTRACT | NOT_APPLICABLE | BLOCKED | RETROSPECTIVE
   acceptance_criteria:
     - AC-001
   red:
@@ -132,6 +132,16 @@ verification_evidence:
   tracked_findings: []
   ci_run: https://forge.harker.systems/vulcan/repo/actions/runs/1
 
+# Required when the task touched a host, path or deployed service
+# (docs/process/infrastructure-discovery.md). Omit or set touches_infrastructure: false otherwise.
+infrastructure_discovery:
+  touches_infrastructure: true
+  records:
+    - evidence/infrastructure-discovery/issue-123-zeus-vm-221.json
+  validation_command: python3 tools/validate_discovery.py --require --task 123
+  exit_code: 0
+  unresolved_material_discrepancies: 0 # any value above 0 blocks DONE
+
 risks:
   known: []
   accepted: []
@@ -163,6 +173,10 @@ tdd:
 
 For `BLOCKED`, record the blocking condition and evidence. A blocked TDD requirement cannot support
 `pr_ready: true` or `done_eligible: true`.
+
+For `RETROSPECTIVE`, record the five items required by `docs/process/test-driven-development.md`: the `P1` defect,
+GREEN logs, committed disabled-behaviour runs, independent verification and the quoted owner authorisation.
+It is a recorded exception, never TDD compliance, and may support `pr_ready: true` only with all five present.
 
 ## Defect priority semantics
 
@@ -211,6 +225,7 @@ The forward-progress governor and dispatch tooling must use `highest_unresolved_
 - GREEN must refer to the same behavioural test/check demonstrated by RED.
 - `NOT_APPLICABLE` requires a reason and alternate deterministic validation; it is not an unverified bypass.
 - `BLOCKED` cannot be translated into successful TDD evidence.
+- `RETROSPECTIVE` is a recorded exception, not TDD evidence. It needs the `P1` defect, GREEN and disabled-behaviour logs, independent verification and a quoted, dated owner authorisation; without all of them the mode is `BLOCKED`.
 - Builder TDD does not replace the independent `TESTING` state or independent review.
 - `UNCLEAR` is valid when evidence is insufficient.
 - Every material discovered defect receives exactly one `P0`–`P3` priority and one defect state.
@@ -222,3 +237,4 @@ The forward-progress governor and dispatch tooling must use `highest_unresolved_
 - Fixed-in-turn defects remain in `defects.items` with regression evidence; do not erase the fact that the defect existed.
 - The reporter may transform the packet into worklogs/summaries but must not alter source evidence, defect priority/state, or silently upgrade verification status.
 - `status: COMPLETE` is invalid when `verification_evidence.state != PASS` unless every non-PASS control carries an unexpired `exception`.
+- When `infrastructure_discovery.touches_infrastructure` is true, `validation_command` must be the `--require --task` run of `tools/validate_discovery.py` with exit code 0, and `status: COMPLETE` is invalid while `unresolved_material_discrepancies` is above zero (`docs/process/infrastructure-discovery.md`).
