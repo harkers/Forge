@@ -1,10 +1,12 @@
-<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 72f8b565. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Delivery governance: autonomous merge authority
 
 Status: in force (owner decision "Standing Autonomous Delivery Authority", 2026-11-26). Amended 2026-11-27 (owner
 directive "Simplify Governance and Restore Autonomous Delivery": development is not execution). A change to this
-document takes effect when the owner merges the repo-standards PR that carries it.
+document takes effect when the repo-standards PR that carries it is merged by the owner route (`tools/governance_owner_merge.py`),
+which the owner has delegated for a reviewed PR inside an approved plan or issue (decision
+`docs/governance/decisions/2026-12-04-owner-merge-delegation.md`).
 
 This is the only statement of who may approve or merge. It supersedes any per-repository, per-agent or per-tool
 wording. Other instruction files (agent definitions, `AGENTS.md`, `CLAUDE.md`, Codex and OpenCode instructions,
@@ -98,8 +100,10 @@ exclusions, protected paths) and `docs/governance/enrolment/repos.json` (routine
   deploy. A repository with this profile is in the same position as one whose `merge-policy.json` says `native`: the
   coordinator merges a qualified routine PR without asking. Where the repository has no gate script, the coordinator
   confirms that the approving review's commit is the PR head and merges with `head_commit_id` pinned to it.
-- `owner-merge`: agents propose and review, the owner merges. The default, and the profile for infrastructure,
-  the governance sources, repositories whose merge triggers a deployment, and repositories with no CI history. Moving
+- `owner-merge`: agents propose and review; `sf-coordinator` and the owner may merge (owner decisions 2026-12-02 and
+  2026-12-04). The default, and the profile for infrastructure, the governance sources, repositories whose merge triggers a
+  deployment (standing release policy, 2026-12-04, for any merge that passes the gates here) and repositories with no CI
+  history. Executing a migration or other destructive production operation is not part of that policy. Moving
   a repository to `coordinator` is a one-line change to the routine file, reviewed and merged like any routine PR.
 
 In both profiles the independent review is binding: `sf-reviewer` is a whitelisted approver, a request for changes
@@ -114,8 +118,9 @@ repo-standards `origin/main`. `forgejo_sync.py --attest`, run with the reviewer 
 `origin/main`, renders the managed files itself and approves the PR's exact head only when the whole tree is the one it
 rendered: any extra or altered file fails, and a later push makes the approval stale. The sync then merges only a head
 whose tree it rendered and, in every repository the reviewer identity can read, only with that live attestation.
-Managed files are protected paths in a `coordinator` repository, so the owner merges that PR: the sync sends the
-owner's `force_merge` only when the forge's one remaining refusal is the protected-files rule, which it reports after
+Managed files are protected paths in a `coordinator` repository, so that PR is merged by the owner route
+(`governance_owner_merge.py`, delegated by the 2026-12-04 decision when the reviewer's attestation is live on the exact head
+and every required context is green): the sync sends the owner's `force_merge` only when the forge's one remaining refusal is the protected-files rule, which it reports after
 status checks and approvals are satisfied.
 
 What CI a sync PR gets: where the verify check is required, the sync branch has a name the workflow never skips, so

@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 72f8b565. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Canonical Agent Operating Contract
 
@@ -64,6 +64,25 @@ Binding obligations, all defined in full by that document:
 - A material finding without a `Tracking issue:` reference is an incomplete report, not a complete one.
 - A known blocking defect is incompatible with `DONE`; use `BLOCKED`, `FAILED` or `REQUIRES_REMEDIATION`.
 - Local artefacts are not delivery: a commit, push, PR and CI check are part of the gate for deliverable engineering work.
+
+## Session attribution
+
+Concurrent agent sessions share the service identities (`sf-agent`, `sf-reviewer`,
+`sf-coordinator`). To tell parallel work apart from the identity alone, every commit an agent
+authors and every comment, review, issue body or pull request body it posts MUST end with a
+trailer naming the session that made it:
+
+```text
+Session: <session-id>
+```
+
+One session owns one branch and one issue. Before pushing to a branch or acting on an issue or
+pull request you did not create, check the session trailers, the branch's `activities/feeds` and
+any existing claim comment; treat another session's claim as ownership and do not compete with it.
+Claim before starting by posting a comment on the issue that carries the trailer: that comment is
+the claim. Assigning the issue is optional and identifies no session, because every session shares
+the identity. Never record a claim in a label: labels classify and never carry state (repo-standards
+`standards/labels.md`).
 
 ## Knowledge
 
@@ -132,12 +151,18 @@ Implement the agreed scope. When independent review approves the final revision,
 
 ### Continuation rules
 
-- A completed pull request is not a stopping point.
+- A completed pull request is not a stopping point: on success, including immediately after a merge,
+  move to the next eligible authorised task instead of going idle.
 - Routine test failures, review findings, merge conflicts and branch divergence are resolved
   autonomously.
 - If an issue is genuinely blocked, record the precise blocker and continue with the next eligible
   issue.
 - Do not wait for discretionary owner approval where authority already exists.
+- Repository provisioning under `vulcan/` is delegated (owner decision 2026-12-04):
+  `governance_apply.py --create`, then `--apply` for protection, collaborators and settings, run only
+  with the provisioner identity as `docs/runbooks/governance-protection.md` describes, never with the
+  owner token or a delivery token. Anything else that needs owner or admin rights is still a stopping
+  condition.
 - Do not report an issue as delivered until the implementation is verified on main.
 - Preserve independent review, security controls and enforced merge conditions.
 - Reuse valid evidence and existing infrastructure.
