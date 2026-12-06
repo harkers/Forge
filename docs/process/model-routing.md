@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision b86d4b79. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Model Routing Standard
 
@@ -38,7 +38,7 @@ Apply the direct-first hierarchy in `routing/model-policy.yml`:
 6. Coordinators default to `standard`. For work that needs a model, delegate suitable tasks to cheaper tiers rather than use the more expensive coordinator session. Complete direct deterministic tasks directly. `complex` is permitted only where the orchestration itself is complex (multi-repository release coordination, architecture decisions, security-critical or data-preservation judgement); `exceptional` only with a recorded reason.
 7. Use the lowest suitable reasoning effort the model supports: the tier's `effort`, never a global default of `high`.
 8. Local models are used only for task kinds in `tiers.local.qualified_for`, and only for bounded, single-turn, assertion-checked subtasks; never as a harness default, primary agent or compaction/summary agent.
-9. Premium and disabled-by-default routes require explicit workload authorisation and a token cap. Free/cloud routes are usable only when enabled and qualified for the task; public/synthetic data only until provider data-handling terms are verified. No automatic fallback or paid escalation.
+9. Premium and disabled-by-default routes require explicit workload authorisation and a token cap. Free/cloud routes are usable only when enabled and qualified for the task; public/synthetic data only until provider data-handling terms are verified. No automatic fallback or paid escalation. This limit is for a free/cloud route; it does not reach the `local` tier, which is self-hosted. Where no premium route is authorised and the diff is private, the approved fallback for an independent review is the `local`-tier `REVIEW_FAST` route (already an approved model, `tiers.local.qualified_for` permitting), not a free/cloud route.
 
 ## Enforcement is stated, not assumed
 
