@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision c5a52812. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Knowledge Management Standard
 
@@ -22,13 +22,17 @@ rather than repeating it.
 | **Harker Knowledge vault** (Obsidian; `/Users/stu/Harker-Knowledge` on the Mac, synced through `knowledge.harker.systems`) | Infrastructure and application documentation, architecture decisions, implementation records, troubleshooting, runbooks, system inventories, agent-generated knowledge | Source code, secrets, operational databases |
 | **Forgejo** (`forge.harker.systems`) | Source code, history, issues, pull requests, CI, release records (for example zeus-infra `DECISIONS.md`) | A second knowledge base |
 | **Repository docs** (`README.md`, `docs/`, runbooks next to code) | What is needed to build, develop, deploy or operate that repository | Duplicates of vault notes: link instead |
+| **Repository wiki** (Code Machine `wiki/`, committed in each repository) | That repository's engineering knowledge; canonical for it (owner decision 2026-12-05) | Homelab infrastructure, cross-project decisions or the project map: those stay in the vault |
 | **Infrastructure wiki** (`infra-wiki.harker.systems`, private) | A curated, reviewed, published subset | Anything published automatically from the vault |
 | **Secrets** (Mac Keychain, Infisical, host-restricted files) | Credentials | — (notes name where a secret lives, never the value) |
 | ~~Notion~~ | Retired 2026-11-02. Historical links are read-only references | Anything new |
 
 The vault root is `/Users/stu/Harker-Knowledge` on the Mac; the KnowledgeHub note is
 `01-Projects/KnowledgeHub.md` inside it. Markdown with lightweight YAML properties is the format.
-One source per fact: link, do not copy.
+One source per fact: link, do not copy. The vault remains the canonical human reference for homelab
+infrastructure, cross-project decisions and the project map; for one repository's engineering
+knowledge the repository's `wiki/` is canonical and the vault project note links to it (owner decision
+2026-12-05, "Code Machine canonical everywhere").
 
 ## KnowledgeHub MCP
 
@@ -62,12 +66,24 @@ before starting work.
 
 ## Software Factory search
 
+Code Machine (qmd collections for code, docs and wiki, CodeGraph, `/context-pack`) is the standard
+way agents search and get context in every active repository (owner decision 2026-12-05).
 Zen is the designated host for the shared Code Machine/QMD repository index. KnowledgeHub serves
 vault notes and shared agent memory. Forgejo is authoritative for repository
 visibility, Git revisions and source. Use the shared index where commissioned before expensive
 discovery, architectural analysis or work that may duplicate an existing capability. Treat
 every result as a lead. Verify it against Forgejo or the authorised checkout before acting.
 When a query is unavailable, empty or stale, use ordinary repository inspection and proceed.
+
+In a repository bootstrapped for Code Machine (the session start line says so), build a context
+pack (`/context-pack "<task>"`) for cross-cutting analysis: who calls this, what a change
+affects, which tests to run. To find one known thing, ordinary search is quicker; do not build a
+pack for it. Bootstrap once from the main checkout (`/code-machine-init`): a linked worktree
+uses that index and needs no setup of its own. `code-machine status --check` reports readiness
+in about a second; when it reports a stale index, run `code-machine refresh` or carry on with
+ordinary inspection. Never block a task on it. Install the plugin from a local clone held at a
+reviewed commit, never straight from the repository address, so a later merge cannot reach
+agent sessions unreviewed; moving that commit is a deliberate step.
 
 Use the managed Factory knowledge MCP tools documented in the [Zen runbook](https://forge.harker.systems/vulcan/repo-standards/src/branch/main/deploy/factory-knowledge/README.md).
 Call repository_search for repository, path and commit leads. Call repository_document for a
