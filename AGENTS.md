@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 4b40197e. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Canonical Agent Operating Contract
 
@@ -59,17 +59,38 @@ Binding obligations, all defined in full by that document:
 - Centrally managed standards files must not be edited to bypass required gates; use repository override configuration instead.
 - Every agent inherits `docs/process/behavioral-policy.md`; role contracts strengthen it and never weaken it.
 - Semantic memory, conversation history, summaries, reporter output and agent recollection are advisory evidence only; they never establish current operational state, and any recalled state claim is revalidated against the authoritative source before action.
-- Forgejo (`https://forge.harker.systems`, owner `vulcan`) is the only forge: issues, pull requests and CI live there. GitHub `harkers/*` is a push mirror; never open, update or merge issues or pull requests there, and never use `gh` or the GitHub API to track or deliver work.
+- Forgejo (`https://forge.harker.systems`, owner `vulcan`) is the only forge: issues, pull requests and CI live there. GitHub `harkers/*` is a push mirror; never open, update or merge issues or pull requests there, and never use `gh` or the GitHub API to track or deliver work. Exception: `amhwebdev/alfreton-masonic-hall` is GitHub-only by owner decision (owned by the hall, not `vulcan`); its old Forgejo repository is a frozen archive.
 - Every material defect discovered in any repository is raised on Forgejo using the repository's issue form, unless an existing issue already tracks the same root cause.
 - A material finding without a `Tracking issue:` reference is an incomplete report, not a complete one.
 - A known blocking defect is incompatible with `DONE`; use `BLOCKED`, `FAILED` or `REQUIRES_REMEDIATION`.
 - Local artefacts are not delivery: a commit, push, PR and CI check are part of the gate for deliverable engineering work.
+
+## Session attribution
+
+Concurrent agent sessions share the service identities (`sf-agent`, `sf-reviewer`,
+`sf-coordinator`). To tell parallel work apart from the identity alone, every commit an agent
+authors and every comment, review, issue body or pull request body it posts MUST end with a
+trailer naming the session that made it:
+
+```text
+Session: <session-id>
+```
+
+One session owns one branch and one issue. Before pushing to a branch or acting on an issue or
+pull request you did not create, check the session trailers, the branch's `activities/feeds` and
+any existing claim comment; treat another session's claim as ownership and do not compete with it.
+Claim before starting by posting a comment on the issue that carries the trailer: that comment is
+the claim. Assigning the issue is optional and identifies no session, because every session shares
+the identity. Never record a claim in a label: labels classify and never carry state (repo-standards
+`standards/labels.md`).
 
 ## Knowledge
 
 Harker Systems uses Obsidian as its authoritative infrastructure and operational knowledge repository. Notion has been permanently retired. Before infrastructure work, consult relevant Obsidian documentation. Following substantive changes, update the affected Obsidian documentation. Use Forgejo for source code, version history and work tracking. Do not request, recommend, initialise or reconnect Notion. Never store credentials or secrets in Obsidian. The vault is `/Users/stu/Harker-Knowledge` on the Mac; the KnowledgeHub note is `01-Projects/KnowledgeHub.md` inside it. Read it through the KnowledgeHub MCP server (`knowledgehub`, `http://192.168.10.120:8080/mcp`) — `search_knowledge`/`get_citation` for notes, `search_memory`/`get_project_context` for agent memory — when the vault is not mounted. Details: `docs/process/knowledge.md`.
 
 Use the Factory QMD tools in docs/process/knowledge.md for relevant repository discovery, architectural context and cross-repository research. Use direct repository inspection for authoritative decisions and when QMD is unavailable.
+
+Code Machine is the standard code-context tool in every active repository, and each repository's committed `wiki/` is the canonical store of that repository's engineering knowledge; the vault links to it rather than copying it (owner decision 2026-12-05). Details: `docs/process/knowledge.md`.
 
 ## Secrets
 
@@ -128,16 +149,34 @@ temporary or task-specific one. A completed pull request is not a stopping point
 
 Implement the agreed scope. When independent review approves the final revision, all existing required CI checks pass and applicable enforced merge conditions are satisfied, MERGE automatically through the authorised mechanism, verify main and immediately start the next eligible authorised task. Do not request further discretionary owner approval.
 
+Every implementation assignment carries the paragraph above verbatim.
+
 `standards/delivery-governance.md` remains the merge authority and continues to apply unchanged.
 
 ### Continuation rules
 
-- A completed pull request is not a stopping point.
+- A completed pull request is not a stopping point: on success, including immediately after a merge,
+  move to the next eligible authorised task instead of going idle.
 - Routine test failures, review findings, merge conflicts and branch divergence are resolved
   autonomously.
 - If an issue is genuinely blocked, record the precise blocker and continue with the next eligible
   issue.
-- Do not wait for discretionary owner approval where authority already exists.
+- Do not wait for discretionary owner approval where authority already exists. That includes the
+  standing operational authority (CI repair, runner and scanner maintenance, safe cache maintenance,
+  Zen preventative maintenance, the single infrastructure rerun) in
+  `standards/delivery-governance.md`, "Covered activities".
+- Coordinators keep idle capacity working: while eligible dependency-ready authorised work exists,
+  dispatch it to a session confirmed idle (finished, not working), after recording the ownership
+  claim on the issue (see "Session attribution"). Use the existing session tooling, Forgejo issues,
+  CI and task records; no new infrastructure. Never interrupt a working session or dispatch work
+  another session has claimed.
+- Escalate only the exception classes in `standards/delivery-governance.md`, as one consolidated
+  request naming the exact blocked operation, the evidence and the smallest legitimate resolution.
+- Repository provisioning under `vulcan/` is delegated (owner decision 2026-12-04):
+  `governance_apply.py --create`, then `--apply` for protection, collaborators and settings, run only
+  with the provisioner identity as `docs/runbooks/governance-protection.md` describes, never with the
+  owner token or a delivery token. Anything else that needs owner or admin rights is still a stopping
+  condition.
 - Do not report an issue as delivered until the implementation is verified on main.
 - Preserve independent review, security controls and enforced merge conditions.
 - Reuse valid evidence and existing infrastructure.
@@ -179,6 +218,7 @@ Owner revision 2026-11-28: prioritise the lowest-cost capable model.
 - Escalate only for task complexity, a demonstrated capability limitation or an existing assurance requirement, and record the reason. Use the lowest suitable reasoning effort; never a global default of high.
 - Advisory budgets per delegated task: mechanical 5,000 to 20,000 tokens; routine 5,000 to 30,000; standard 20,000 to 60,000; complex 40,000 to 100,000; exceptional 60,000 to 150,000; local proportionate.
 - No agent waits for CI or polls: that is deterministic work. No silent fallback; no escalation after an ordinary defect or failed test.
+- A brief is self-contained and carries only what the receiving session needs: repository, issue, branch, worktree, PR number, exact head, acceptance criteria, constraints and what counts as done. A follow-up brief sends only what changed.
 
 ## Merge order and branch currency
 
