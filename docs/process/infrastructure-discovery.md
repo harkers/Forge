@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision e4128e5a. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 78a3257c. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Infrastructure Discovery Standard
 
@@ -182,6 +182,17 @@ After a substantive, verified change (an address, a deployment, a classification
 the affected vault note in place as `docs/process/knowledge.md` describes: read it first, change
 only what is needed, bump `updated`, set `verified` and `sources`. Never write secrets into a note
 or a discovery record.
+
+**Every** infrastructure change updates the vault in the same piece of work, not only the ones that
+change an address or a status: the host, service, firewall, identity or secrets-register note records
+what changed, when, who approved it, the backup and the rollback. A change with no vault update is
+not finished (owner instruction 2026-12-05).
+
+For Infisical (machine identities, memberships, projects, secrets) use the Infisical CLI or API as the
+preferred route, not the web UI (owner instruction 2026-12-05). Sign in as your own role identity
+(`infisical login --domain <instance>`), as `docs/process/secrets.md` requires; the owner's session is
+only for a step the owner assigned, and the vault note records that it was used. Never print a client
+secret, and deliver it to its host over SSH stdin into a mode-0600 file.
 
 ## Worked example (2026-11-26)
 
