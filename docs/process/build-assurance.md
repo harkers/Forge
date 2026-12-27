@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Build Assurance Standard
 
@@ -319,9 +319,8 @@ Conditions on accepting local equivalence as the gate:
 `--fail-on-skip` makes any skip a failure, for repositories with no acceptable skips. A per-step
 timeout is applied by default so a hanging control cannot hang the gate indefinitely.
 
-Where remote CI *is* available it remains the primary gate; this is a declared substitute, not a
-replacement. The rationale for not running remote CI — budget, quota or policy — belongs in
-repository override configuration, recorded against a linked issue.
+Since 2026-12-25 (owner decision, `docs/process/delivery-governance.md`, "Required checks") the agent's own
+run on the exact head is the gate whether or not hosted CI is available; a hosted run is information.
 
 ### Re-runnable CI workflows
 

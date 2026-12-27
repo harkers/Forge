@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Engineering and Operability Standard
 
@@ -91,7 +91,7 @@ standard refuses.
 18. **Routine work is deterministic.** Replace repeated model-driven routine operations with tested,
     reusable tooling where it pays (`docs/process/model-routing.md`).
 19. **Cheap checks first.** Run static checks and targeted tests before expensive builds and
-    integration tests. Every required check still runs.
+    integration tests. Every required check still runs, by the agent (`docs/process/delivery-governance.md`, "Required checks").
 20. **Reuse evidence only where policy already allows**, and only while its inputs are equivalent.
     Evidence bound to a commit, and approval of an exact head, are not carried to another.
 21. **Build once.** Use compatible incremental compilation and existing caches, run heavy work on the
@@ -154,7 +154,7 @@ set by `docs/process/delivery-governance.md`, and credentials by `docs/process/s
     Compatible actions are grouped into one package that keeps their order and security boundaries;
     the owner is not interrupted one request at a time.
 35. **Ready before asking.** Agents MUST finish all preparation first: implementation, tests,
-    self-review of the final head, required CI, prerequisite merges and a verified execution path. A script with a
+    self-review of the final head, required checks, prerequisite merges and a verified execution path. A script with a
     known prerequisite outstanding MUST be marked pending, not offered as ready. Unrelated authorised
     work continues.
 36. **Carry on afterwards.** After the owner runs it, agents MUST verify the state, update the existing

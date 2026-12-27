@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away.
+# Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away.
 """Run the assurance controls and assemble the emitter's input files.
 
 Why this exists

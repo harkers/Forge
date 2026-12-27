@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Delivery governance: autonomous merge authority
 
@@ -11,7 +11,10 @@ the coordinator as delegated operational proxy, per-release deployment authorisa
 `docs/governance/decisions/2026-12-05-delegated-operational-authority.md`), and distributed decision
 authority (owner instruction 2026-12-05). Amended 2026-12-18 (owner decision "Review Policy and Cost Reduction"): independent AI review is
 no longer required; self-review is the default and sufficient review. Where this document still says "independent" review or
-an `sf-reviewer` approval, this amendment supersedes it.
+an `sf-reviewer` approval, this amendment supersedes it. Amended 2026-12-25 (owner decision "agents own CI, testing and
+delivery"): central CI is not a merge dependency; required checks are the agent's own validation of the exact final
+revision (decision `docs/governance/decisions/2026-12-25-agent-owned-validation.md`). Where this document or a
+repository instruction still asks for green central CI, this amendment supersedes it.
 
 This is the only statement of who may approve or merge. It supersedes any per-repository, per-agent or per-tool
 wording. Other instruction files (agent definitions, `AGENTS.md`, `CLAUDE.md`, Codex and OpenCode instructions,
@@ -73,7 +76,7 @@ A PR merges without further human approval when all hold:
 
 1. It sits inside an approved plan or design (issue or plan linked).
 2. Its acceptance criteria are met and its `Verification:` block carries evidence for every level its risk class requires.
-3. Every required CI context is `success` on the exact head commit.
+3. Every required check passes on the exact head commit, run and recorded as in "Required checks" below.
 4. The implementer's self-review is recorded against that same head commit (a new commit makes it stale). It is described as self-review, never as independent review.
 5. Material findings are resolved. Non-blocking findings are addressed, or recorded as follow-up issues linked from the PR.
 6. Security scans and repository-standards checks pass.
@@ -82,6 +85,22 @@ A PR merges without further human approval when all hold:
 
 A self-review with only non-blocking nits satisfies condition 4 once condition 5 is met. Where an independent review is owner-authorised or
 obligatory, its approving review additionally counts and a request for changes still blocks.
+
+## Required checks: agent-owned validation
+
+Owner decision 2026-12-25: agents own CI, testing and delivery. Testing is mandatory; central scheduling is not.
+
+- The agent runs the repository's required checks itself on the exact final revision: build and tests, the secret scan,
+  SAST and the repository-standards checks that apply to it.
+- Before merging it records the commands, their results and the full commit SHA on the pull request. A failed check, or a
+  check that could not run, is not a pass. A new commit needs a new run.
+- Central workflows may still run; their result is information. A failure they show is still a finding to resolve.
+- Branch protection requires no centrally scheduled context. A repository may require an agent-owned status
+  (`guv/validate`, `agent-ci / verify`). No tool or agent restores a central one without the owner's explicit
+  authorisation, recorded as `owner_authorised_central_ci` in the protection configuration: an object with `quote` (the
+  owner's words), `date` (YYYY-MM-DD) and `decision` (a link or note name). `--apply` uses only configuration that is
+  committed and unmodified on `main`.
+- Merges are not forced to get round a failed or missing check. The owner route for protected files is unchanged.
 
 ## Changes that need no build or test run
 
@@ -94,9 +113,8 @@ A build or test run is needed only when a pull request changes something a machi
   `AGENTS.md`, `standards/`, policy and schema files).
 
 Every other change merges without one: prose documentation, plans, specifications, research, decision records and
-images. For such a change condition 3 is met by the required workflows reporting `skipped`, with the selection made inside
-the workflow as in [Checks that apply to only some changes](#checks-that-apply-to-only-some-changes). Nobody waits for, or
-asks for, a build or test run on it.
+images. For such a change condition 3 needs the secret scan and the repository-standards checks only. Nobody waits for,
+or asks for, a build or test run on it.
 
 An issue that changes no repository file needs no pull request and no CI: planning, triage, decisions, questions and
 owner actions are closed on their own evidence.
@@ -162,22 +180,21 @@ Every other eligible repository is enrolled from `docs/governance/protection/fle
 exclusions, protected paths) and `docs/governance/enrolment/repos.json` (routine: which profile a repository has), by
 `tools/governance_fleet.py` (dry run by default, idempotent, reads each repository back). It has two profiles:
 
-- `coordinator`: the rules above in full. Given only where every required CI context has succeeded on a recently
-  merged PR (the tool checks, and enrols the repository as `owner-merge` otherwise) and a merge does not itself
+- `coordinator`: the rules above in full. Given by listing, to a repository where a merge does not itself
   deploy. A repository with this profile is in the same position as one whose `merge-policy.json` says `native`: the
   coordinator merges a qualified routine PR without asking. Where the repository has no gate script, the coordinator
   confirms that the approving review's commit is the PR head and merges with `head_commit_id` pinned to it.
 - `owner-merge`: agents propose and review; the owner identity merges (owner decisions 2026-12-02 and
   2026-12-04). The default for the governance sources, repositories whose merge triggers a deployment (standing release
-  policy, 2026-12-04, for any merge that passes the gates here) and repositories with no CI history. It is not a fixed
-  profile for infrastructure as such: an infrastructure repository moves to `coordinator` once its required contexts are
-  green on a merged PR, the same as any other repository (`docs/governance/enrolment/repos.json`; `zeus-infra` and
+  policy, 2026-12-04, for any merge that passes the gates here) and repositories not listed otherwise. It is not a fixed
+  profile for infrastructure as such: an infrastructure repository moves to `coordinator` by listing, the same as any
+  other repository (`docs/governance/enrolment/repos.json`; `zeus-infra` and
   `zeus-config` are both `coordinator`). Executing a migration or other destructive production operation is not part of
   that policy. Moving a repository to `coordinator` is a one-line change to the routine file, reviewed and merged like
   any routine PR.
 
 In both profiles no independent approval is required (owner decision 2026-12-18): required approvals are 0, the approvals
-whitelist is off and rejected reviews do not block. Required CI, protected paths and the merge whitelist are unchanged.
+whitelist is off and rejected reviews do not block. Required checks, protected paths and the merge whitelist still apply.
 
 Archived repositories, pull mirrors, empty repositories and the repositories the file excludes by name (restricted
 stores, client material, test fixtures) are not enrolled. No service identity is a repository or site administrator,
@@ -188,29 +205,28 @@ repository"). It takes no delivery action — no review, no merge, no ordinary a
 unchanged by this document.
 A standards sync carries content that was already reviewed and merged in repo-standards, so its PR in each repository
 is not read again; it is proved identical instead. The sync refuses to push from anything but a clean checkout of
-repo-standards `origin/main`. It renders the managed files itself and merges only a head whose whole tree is the one it
-rendered: any extra or altered file fails. `forgejo_sync.py --attest` (optional) comments that result on the PR's exact
-head; it is a mechanical check, not a review and never an approval. No reviewer identity is involved.
-Managed files are protected paths in a `coordinator` repository, so that PR is merged by the owner route
-(`governance_owner_merge.py`, delegated by the 2026-12-04 decision when the head's tree is the rendered one
-and every required context is green): the sync sends the owner's `force_merge` only when the forge's one remaining refusal is the protected-files rule, which it reports after
-status checks are satisfied.
+repo-standards `origin/main`. Before merging, the sync itself validates the PR's exact head: its whole tree is the one
+rendered (any extra or altered file fails), and the documented gitleaks check (`secrets.md`, central configuration)
+passes over the commits the PR adds. It posts the commands, results and full head SHA on the PR, then sends a plain
+merge pinned with `head_commit_id`. If a scan tool is missing, a check fails or the record cannot be posted, it does not
+merge. It never sends `force_merge`: a refused merge is reported and the PR stays open. The checks are mechanical, not a
+review, and never an approval. `forgejo_sync.py --attest` (optional) records the tree comparison alone.
 
-What CI a sync PR gets: where the verify check is required, the sync branch has a name the workflow never skips, so
-verify and every other required check run and must pass. Elsewhere the verify workflow skips an owner-opened,
-owner-pushed sync branch (a skipped check counts as passed on this forge, so a push by anyone else is not skipped),
-and that repository's sync PR merges on the tree check and whatever checks its rule requires.
+Managed files are protected paths in a `coordinator` repository (and `mediaflow-posters`), so there the plain merge is
+refused. The owner route stays a separate, explicit command, delegated by the 2026-12-04 decision when the head's tree is
+the rendered one: `tools/governance_owner_merge.py vulcan/<repo> <pr> --head <sha>`, run after the sync has recorded its
+validation. Central workflows are not required of a sync PR; where one runs, its result is information.
 
-For every repo-standards PR, the owner made reviews optional on 2026-12-14 (#313). Required CI
-must pass on the current head. Review requests and rejections do not block merging. The coordinator
+For every repo-standards PR, the owner made reviews optional on 2026-12-14 (#313). The required
+checks must pass on the current head. Review requests and rejections do not block merging. The coordinator
 can merge routine changes once checks pass and the branch is current. Everything that enforces security or assurance, or
 that tells agents how they are governed, is an owner-only path there: workflows, hooks, policy, the verifier, its
 toolchain and its deployment, the sync and its templates, tools, schemas, profiles, the enforced-rule coverage
 baseline, agent definitions and contracts, the governance, review, security, evidence and runtime-contract standards,
 ADRs and `docs/governance/protection/**`. The routine file can give a repository a profile and
-name its CI contexts, nothing else; it cannot name a repository the protected file lists or excludes, and a
-`coordinator` entry takes effect only when the tool finds that repository's required CI green, and it can add required
-checks to a repository's rule but never remove one. For owner-only paths, the owner uses
+name its agent-owned status contexts, nothing else; it cannot name a repository the protected file lists or excludes, and a
+`coordinator` entry takes effect by listing. The tool keeps the agent-owned contexts a rule already requires and removes
+central ones. For owner-only paths, the owner uses
 `tools/governance_owner_merge.py` after checking CI and branch currency. It tries a normal merge
 of the pinned head first. Only a refusal solely for protected files permits the owner override
 on that same head. Other repositories keep their own review requirements.
@@ -226,11 +242,9 @@ check the forge would otherwise make. Separately, when the coordinator uses the 
 doing so directly, the master-coordinator mandate of 2026-12-03 requires a current branch as a condition of that
 delegated use, in addition to the four preconditions above; this document does not relax that requirement.
 
-Known limit, not closed by this document: on this forge any identity with write access to a repository can post a
-commit status through the API, so an implementer could report a required check as passed without it having run. The
-independent reviewer and the coordinator's gate are what stand against that today (MediaFlow's gate rejects a required
-context posted by a login). A `coordinator` rule ignores stale approvals, so an approval never counts for a head the
-reviewer did not see.
+Known limit, not closed by this document: a commit status or a recorded result is the agent's own statement; on this
+forge any identity with write access can post either. That is accepted by the 2026-12-25 decision. A `coordinator`
+rule ignores stale approvals, so an approval never counts for a head the reviewer did not see.
 
 Reviewers and coordinators apply the conditions and exception classes as written and do not add a gate this document
 does not list. Migration, schema, rollback and deploy source is not owner-only because of its subject matter. The
@@ -259,7 +273,7 @@ infrastructure. Verified empirically with the service identities: see
 |---|---|---|
 | Self-review of the exact head is recorded; no independent approval is required | the PR author's `Self-review: <sha>` comment | advisory |
 | Only the coordinator (or owner) merges; implementers cannot push the default branch or merge | Forgejo whitelists | enforced when protection is on |
-| Required CI | Forgejo status contexts and the checker | enforced when protection is on |
+| Required checks | the agent's run on the exact head, recorded on the PR; agent-owned status contexts where a rule names them | advisory, enforced where a rule names a context |
 | Owner-only classes (policy, gate, workflows, verification rules, assurance configuration and tools, release and owner acceptance records, signing) | `protected_file_patterns`; push disabled for everyone; owner merges with `force_merge` | enforced when protection is on |
 | Verification evidence for the PR's risk class | the checker (`Verification:` block) | enforced for merges that go through the checker; a direct merge-API call by the coordinator bypasses it (the native rules still apply) |
 | The coordinator cannot change its own policy or checker | those files are protected paths | enforced when protection is on |
@@ -271,20 +285,13 @@ infrastructure. Verified empirically with the service identities: see
 
 ### Checks that apply to only some changes
 
-Forgejo's merge button, merge API and automatic merge judge the rule's required status contexts only. A check named by a
-checker or by convention and missing from that list does not block a merge in Forgejo, even when it has failed. So:
-
-- A check that must gate a merge is a required context in the repository's protection configuration.
-- Its workflow reports on every pull request. The `pull_request` trigger of a workflow that owns a required context has no
-  `paths` or `paths-ignore` filter: a required context that never reports stays pending.
-- Selection happens inside the workflow. A job skipped by its condition reports `skipped`, which passes the rule, so an
-  unrelated change is not held back and does no heavy work.
-- The condition skips only when it has established that nothing the check reads has changed, including shared files outside
-  the component. When it cannot tell, or the deciding job fails, the check runs.
-- Add the required context only after the reporting-on-every-pull-request workflow is on the default branch.
-
-First applied to `vulcan/mediaflow` `shield / android` (Forgejo 17.0.2). The checker may still derive which checks a diff
-triggers; it fails closed when the changed files cannot be read. Tests are never weakened to obtain a pass.
+- An agent may leave out a check only when it has established that nothing the check reads has changed, including shared
+  files outside the component. When it cannot tell, the check runs.
+- A workflow that still runs as information selects inside the workflow; its `skipped` is not evidence that a check
+  passed.
+- Where the owner has authorised a required central context, its workflow reports on every pull request: no `paths` or
+  `paths-ignore` filter on the `pull_request` trigger, or the context stays pending.
+- Tests are never weakened to obtain a pass.
 
 ## Creating a repository
 
@@ -301,7 +308,6 @@ The governance tooling assumes one owner today, so a repository in `harker-syste
 | `docs/governance/enrolment/repos.json` | repositories keyed by bare name | key by `owner/name`, or one file per owner, so equal names under two owners cannot collide |
 | `tools/governance_fleet.py` | skips any repository "not owned by" the fleet owner; lists with `/user/repos` and filters by that owner; builds every path from it | iterate the owners; list organisation repositories with `/orgs/<org>/repos` |
 | `deploy/factory-knowledge/index.py`, `webhook.py` | `OWNER = "vulcan"` | accept the configured owners |
-| `tools/queue_merge.py` | the `vulcan/mediaflow` address is fixed | none for this (it is that repository's tool) |
 | Protection profiles | approval and merge allow-lists name users (`vulcan`) | none expected: the same users exist in the organisation through its teams; confirm on the first enrolled repository |
 
 `sync/targets.yml` and `sync/forgejo_sync.py` already take `owner/name` and need no change. The Keychain account

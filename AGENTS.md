@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Canonical Agent Operating Contract
 
@@ -37,7 +37,7 @@ Binding obligations, all defined in full by that document:
   contract, reusing an existing issue when the root cause is already tracked;
 - every material finding reported through the finding contract, always including a `Tracking issue:`
   field;
-- deliverable work committed, pushed and PR-linked, with CI checked;
+- deliverable work committed, pushed and PR-linked, with the required checks run and recorded;
 - the last-turn review performed before any final response.
 - the ambition habits (speed, altitude, depth, range): deliver the outcome, not just the instruction, with
   no added gate, report or approval.
@@ -67,7 +67,8 @@ Binding obligations, all defined in full by that document:
 - Every material defect discovered in any repository is raised on Forgejo using the repository's issue form, unless an existing issue already tracks the same root cause.
 - A material finding without a `Tracking issue:` reference is an incomplete report, not a complete one.
 - A known blocking defect is incompatible with `DONE`; use `BLOCKED`, `FAILED` or `REQUIRES_REMEDIATION`.
-- Local artefacts are not delivery: a commit, push, PR and CI check are part of the gate for deliverable engineering work.
+- Local artefacts are not delivery: a commit, push, PR and the required checks are part of the gate for deliverable engineering work.
+- Required checks are agent-owned (owner decision 2026-12-25): the agent runs tests, secret scan, SAST and repository-standards checks on the exact final revision and records commands, results and full SHA on the pull request. Central CI is information, not a merge dependency; never add it back to branch protection without the owner's explicit authorisation (`docs/process/delivery-governance.md`, "Required checks").
 
 ## Attribution and work claims
 
@@ -119,7 +120,7 @@ After a bounded task is implemented and its targeted validation passes:
 4. If no PR exists and at least one verified implementation commit exists, a draft PR is opened using the repository PR template.
 5. Subsequent bounded tasks create further atomic commits on the same branch and update the same PR.
 6. A PR may move from draft to ready only after configured review, verification and CI gates pass.
-7. Delivery Ops must never merge merely because an agent says work is complete. It merges when the conditions in `standards/delivery-governance.md` hold (self-review of the exact head, green CI, evidence), and not otherwise.
+7. Delivery Ops must never merge merely because an agent says work is complete. It merges when the conditions in `standards/delivery-governance.md` hold (self-review of the exact head, passing required checks, evidence), and not otherwise.
 
 ## Mandatory autonomous delivery loop
 
@@ -136,16 +137,17 @@ temporary or task-specific one. A completed pull request is not a stopping point
 5. Self-review the final diff, verify acceptance criteria, assess regressions and fix defects; any change
    to the reviewed revision requires a fresh self-review of the new head. Call it self-review, never independent
    review, and do not invoke a paid reviewer unless the owner authorises it or a non-discretionary obligation requires it.
-6. Satisfy every existing required CI check and enforced merge condition.
+6. Run every required check on the final revision, record commands, results and full SHA on the pull request,
+   and satisfy every enforced merge condition.
 7. Merge automatically through the authorised mechanism, once and only when the conditions in
-   `standards/delivery-governance.md` hold (self-review of the exact head, green CI,
+   `standards/delivery-governance.md` hold (self-review of the exact head, passing required checks,
    evidence).
 8. Verify the merged implementation on main.
 9. Update the existing Forgejo issue and the relevant Obsidian records only after the merge is
    verified on main, using the verified delivery evidence.
 10. Immediately select and commence the next eligible authorised task.
 
-Implement the agreed scope. When self-review of the final revision is complete, all existing required CI checks pass and applicable enforced merge conditions are satisfied, MERGE automatically through the authorised mechanism, verify main and immediately start the next eligible authorised task. Do not request further discretionary owner approval.
+Implement the agreed scope. When self-review of the final revision is complete, all required checks pass on that revision with commands, results and full SHA recorded on the pull request and applicable enforced merge conditions are satisfied, MERGE automatically through the authorised mechanism, verify main and immediately start the next eligible authorised task. Do not request further discretionary owner approval.
 
 This authority does not permit bypassing technical controls, fabricating independent approval or undertaking unauthorised privileged production operations.
 
@@ -178,7 +180,7 @@ Every implementation assignment carries the paragraph above verbatim.
   owner token or a delivery token. Anything else that needs owner or admin rights is still a stopping
   condition.
 - Do not report an issue as delivered until the implementation is verified on main.
-- Preserve testing, CI, security controls and enforced merge conditions.
+- Preserve testing, agent-run validation, security controls and enforced merge conditions.
 - Reuse valid evidence and existing infrastructure.
 - Stop only when no eligible authorised work remains, or a genuine blocker prevents further
   progress.
@@ -186,8 +188,8 @@ Every implementation assignment carries the paragraph above verbatim.
 
 ### Persistence
 
-This loop supersedes any earlier instruction in this file that treats a passed review, a green CI
-run or an opened pull request as a reason to stop and await discretionary owner approval — and
+This loop supersedes any earlier instruction in this file that treats a passed review, a passing
+check or an opened pull request as a reason to stop and await discretionary owner approval — and
 supersedes nothing else. It adds no separate governance framework, policy document or additional
 approval gate, and it never removes, weakens or contradicts an enforced control —
 `docs/process/behavioral-policy.md`, self-review of the exact head, verification evidence,
@@ -226,7 +228,7 @@ Development and first CI run in parallel on every branch. Final merge preparatio
 
 - **One next PR.** Where the repository ships a merge gate with a `queue` command (MediaFlow: `scripts/delivery/pr-gate.py queue`), it names the pull request that is next; otherwise the order is approved and green first, then least behind `main`, then oldest. Every other pull request holds.
 - **Do not merge `main` into a branch because `main` moved.** Only the next pull request is brought up to date, only if it is behind, and once. Merging `main` into every open branch after each merge re-runs full CI and invalidates every review (MediaFlow, 2026-12-01/02: 34 of 72 pull request heads were such merges, and two pull requests ran CI on seven heads each).
-- **Review the final head once.** Self-review when the pull request is next and its CI is green, not on every intermediate head; any change to the reviewed head needs a fresh self-review.
+- **Review the final head once.** Self-review when the pull request is next and its required checks pass, not on every intermediate head; any change to the reviewed head needs a fresh self-review.
 - **Push once per task.** Finish and check locally, then push; no documentation follow-up push while CI runs on the same pull request; for a stack, update from the bottom up, once.
 - **One owner per branch.** The assignee on the Forgejo issue owns the branch and its pull request. Before pushing to a branch you did not create, or rerunning a run another role queued, check the open pull requests, the branch's `activities/feeds` and the run's `trigger_user`; do not compete with it.
 - **Reruns.** One native rerun per head, only for a failure classified as infrastructure (`pr-gate.py rerun`); a code failure is fixed, never retried.

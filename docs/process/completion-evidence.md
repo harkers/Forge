@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Completion Evidence Standard
 
@@ -14,7 +14,7 @@ The packet exists so that the question "did this build actually satisfy its requ
 
 A producer MAY write the packet into the repository at `.repo-standards/evidence/<commit-sha>.json`. A committed packet is convenient for local inspection, but it is not authoritative: it can be stale, and a commit can accumulate many packets as controls are re-run.
 
-The CI artefact is authoritative. The packet MUST be uploaded as a build artefact named for the commit it describes, together with every artefact its control blocks reference — in particular the SBOM. Retention for both is governed by the producing repository's policy; a packet that outlives its referenced artefacts is not usable evidence.
+The packet from the agent's validation run of that commit is authoritative (owner decision 2026-12-25); central CI is not required to produce it. A producer that runs in CI MUST upload it as a build artefact named for the commit it describes, together with every artefact its control blocks reference — in particular the SBOM. Retention for both is governed by the producing repository's policy; a packet that outlives its referenced artefacts is not usable evidence.
 
 Because the packet names its artefacts by path and digest, a consumer can prove that the SBOM it reads is the same artefact the SBOM control produced, rather than a file of unknown provenance that happened to be lying next to it.
 

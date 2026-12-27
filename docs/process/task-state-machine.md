@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Canonical Task State Machine
 
@@ -160,7 +160,7 @@ FAILED → READY only after an explicit recovery/re-plan decision
 - `SPECIALIST_REVIEW`: security, safety/policy, dissent/Jury or other specialist checks where triggered.
 - `VERIFYING`: material completion/reviewer claims are resolved against source evidence.
 - `REPORTING`: completion packet and engineering-memory handoff are generated.
-- `PR_READY`: CI and configured gates pass; PR may move from draft to ready.
+- `PR_READY`: required checks (agent-run) and configured gates pass; PR may move from draft to ready.
 - `DONE`: repository completion policy is satisfied; a worker may not self-transition directly to this state.
 - `BLOCKED_TOOLING`: a required assurance tool is unavailable; the state records `missing_control` and `missing_tool` and blocks `PR_READY` / `DONE`.
 - `BLOCKED_FINDING_TRACKING`: a blocking finding has no durable issue reference because issue creation could not be completed; blocks `PR_READY` / `DONE`.

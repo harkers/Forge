@@ -1,4 +1,4 @@
-<!-- Managed by harkers/repo-standards at revision dc663a21. Use .repo-standards.yml overrides instead of editing this header away. -->
+<!-- Managed by harkers/repo-standards at revision 51543ead. Use .repo-standards.yml overrides instead of editing this header away. -->
 
 # Pull Request Standard
 
@@ -51,7 +51,7 @@ A PR records:
 
 A PR may become ready only when:
 
-- configured CI checks pass;
+- required checks pass on the exact head, run by the agent, with commands, results and full SHA recorded on the pull request;
 - required independent testing completed;
 - required review routes completed;
 - material completion/reviewer claims passed evidence verification;
